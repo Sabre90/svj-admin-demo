@@ -37,6 +37,7 @@ function tasks(){
  if(!S.smlOk)add('2027-01-31','Smlouva na úklid: prodloužit, nebo vypovědět?',S.smlouvy[0].x,'Rozhodnout','contract');
  if(!S.m.sent)add(addD(S.m.date,-30),'Pozvánka na shromáždění','Schůze je '+cz(S.m.date)+', pozvánka musí odejít 30 dní předem.','Připravit','sch','pozvanka');
  if(!S.pick)add('2027-02-12','Vybrat firmu na fasádu a okna',S.lock?'Kritéria jsou zamčená, nabídky se dají porovnat.':'Přišly tři nabídky. Nejdřív se zamknou kritéria.','Porovnat','go','zakazka-1');
+ S.zak.forEach(z=>z.firms.forEach(f=>{if(f.st==='?'||f.st==='q')add('2027-01-08',f.st==='q'?'Dotaz firmy: '+z.n:'E-mail k zařazení: '+z.n,f.n+(f.st==='q'?' se ptá na doplnění poptávky.':' nejspíš poslala nabídku na jinou adresu.'),'Otevřít','go','zakazka-'+z.id)}));
  add('2027-02-28','Informace o spotřebě za leden','Dům má dálkové odečty, vlastníci ji mají dostat do konce února.','','');
  add('2027-04-30','Vyúčtování služeb za rok 2026','Připraví účetní, vlastníci ho musí dostat do 30. 4.','','');
  S.extra.forEach(e=>add(e.d,e.t,'Úkol z usnesení shromáždění.','',''));

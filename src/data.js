@@ -4,7 +4,7 @@ const OWN=['Jana Nováková','Petr a Lenka Hrubí','Tereza Malá','Karel Dvořá
 const PERS=[2,4,1,3,2,1,2,3,1,2,1,2,4,2,1,3,2,1,2,2,1,4,1,2,3,3,1,2,2,1];
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'.');
 const start=()=>({
- role:'vybor',tab:{sch:'program',dum:'revize',zak:'kriteria'},
+ role:'vybor',tab:{sch:'program',dum:'revize',z1:'nabidky'},
  flats:OWN.map((o,i)=>({n:i+1,o,area:AREAS[i%6],typ:TYPES[i%6],fl:Math.floor(i/6)+1,pers:PERS[i],mail:[9,21].includes(i+1)?'':slug(o)+'@example.com',tel:'+420 000 000 '+(101+i),debt:{7:2,23:1}[i+1]||0})),
  rev:[
   {id:1,n:'Hromosvod, revize',m:48,last:'2022-12-23',c:2},{id:2,n:'Plyn, roční kontrola',m:12,last:'2026-02-10',c:3},{id:3,n:'Výtah, odborná prohlídka',m:3,last:'2026-11-12',c:6},
@@ -25,9 +25,12 @@ const start=()=>({
   {id:3,t:'Rozpočet a příspěvek na rok 2027',u:'Shromáždění schvaluje rozpočet na rok 2027 a příspěvek do fondu oprav 34 Kč za m² měsíčně.',maj:'p',task:'Rozeslat nové předpisy záloh'},
   {id:4,t:'Zateplení fasády a výměna oken',u:'Shromáždění schvaluje zateplení fasády a výměnu oken do ceny 5 600 000 Kč včetně DPH a pověřuje výbor podpisem smlouvy.',maj:'v',task:'Podepsat smlouvu na fasádu a okna'},
   {id:5,t:'Volba člena výboru',u:'Shromáždění volí členkou výboru Evu Krátkou na pět let.',maj:'p',task:'Zapsat změnu výboru do rejstříku'}]},
- zak:[{id:1,n:'Nová fasáda a okna',cil:'Zateplit 920 m² fasády a vyměnit 88 oken ve všech bytech i na chodbách.',strop:5600000,termin:'září 2027',lead:1},{id:2,n:'Nový výtah',cil:'Vyměnit výtah z roku 1994 za nový se stejnou šachtou, pět podlaží, bezbariérový vstup.',strop:1900000,termin:'listopad 2027'}],
+ zak:[{id:1,n:'Nová fasáda a okna',cil:'Zateplit 920 m² fasády a vyměnit 88 oken ve všech bytech i na chodbách.',strop:5600000,termin:'září 2027',lead:1,src:'Podnět vlastníků',who:'Jana Nováková',d:'2026-11-05',sent:'2026-11-12',dl:'2026-12-31',
+  files:{zad:['vykaz-vymer.pdf','projekt-zatepleni.pdf','fotky-fasady.pdf'],sml:[]},qa:['Projektová kancelář Rovná čára, výkaz výměr je v příloze.','Zatím ne, hlasuje se 25. 3. 2027. Do té doby se smlouva nepodepíše.','Technický dozor, vybere se před podpisem smlouvy.'],
+  firms:[{n:'Zateplíme Vzorov',mail:'nabidky@zateplime.example',st:'n',file:'nabidka-zateplime.pdf',d:'2026-12-14',via:'přišla e-mailem na adresu zakázky'},{n:'Fasády a okna Demo',mail:'info@fasadyokna.example',st:'n',file:'SVJ-Lipova-nabidka.pdf',d:'2026-12-18',via:'přišla e-mailem na adresu zakázky'},{n:'Stavby Příklad',mail:'obchod@stavbypriklad.example',st:'n',file:'stavby-priklad-sken.pdf',d:'2026-12-29',via:'přišla na papíře, sken nahrál Martin Beran'},{n:'Okna Vzor',mail:'okna@vzor.example',st:'x',d:'2026-11-20'}]},{id:2,n:'Nový výtah',cil:'Vyměnit výtah z roku 1994 za nový se stejnou šachtou, pět podlaží, bezbariérový vstup.',strop:1900000,termin:'listopad 2027',src:'Revize výtahu',who:'Martin Beran',d:'2027-01-02',sent:'',dl:'2027-02-12',files:{zad:['zprava-o-vytahu.pdf'],sml:[]},qa:['','',''],
+  firms:[{n:'Výtahy Nahoru Dolů',mail:'servis@nahorudolu.example',st:''},{n:'Zdviže Demo',mail:'info@zdvizedemo.example',st:''},{n:'Výtahy Příklad',mail:'obchod@vytahypriklad.example',st:''}]}],
  wgt:{cena:50,zaruka:15,ref:15,termin:10,platby:10},lock:0,okn:{},pick:'',reason:'',com:{},comTxt:{},
- ai:{used:1.35,today:0,full:0,done:{},log:[{d:'2027-01-02',t:'Podklady: Nová fasáda a okna',c:1.22},{d:'2027-01-02',t:'Odmítnuto: zivotopis.pdf nepatří k výběrovému řízení',c:0},{d:'2027-01-02',t:'Rozbor přílohy: výkaz výměr',c:.13}]},
+ ai:{used:.13,today:0,full:0,done:{},log:[{d:'2027-01-02',t:'Odmítnuto: zivotopis.pdf nepatří k výběrovému řízení',c:0},{d:'2027-01-02',t:'Kontrola přílohy: zpráva o výtahu',c:.13}]},
  msg:{tpl:'novorocni',to:'all',sub:'',body:''},sent:[{d:'2026-12-14',s:'Odečty vody 16. prosince',e:28,p:2},{d:'2026-11-23',s:'Odstávka teplé vody 26. listopadu',e:28,p:2}],
  unm:[{id:1,f:11,txt:'Dvořáková prosinec',d:'2026-12-18'},{id:2,f:19,txt:'zaloha byt',d:'2026-12-21'}],
  inv:[{id:1,f:'Úklid Čistá Chodba',k:2800,due:'2027-01-14',a:['Martin Beran']},{id:2,f:'Teplárna Vzorov',k:48620,due:'2027-01-18',a:['Martin Beran']},{id:3,f:'Výtahy Nahoru Dolů',k:3900,due:'2027-01-20',a:[]}],

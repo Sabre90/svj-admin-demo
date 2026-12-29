@@ -4,7 +4,7 @@ Klikací ukázka webové aplikace pro správu bytového domu.
 
 **Vyzkoušet:** https://sabre90.github.io/svj-admin-demo/
 
-Dům, lidé, firmy, ceny i účetní jsou smyšlení. Demo nic neodesílá, nemá server ani přihlášení a AI nevolá, její výstupy jsou připravené předem. Hlasy, lhůty a body nabídek se opravdu počítají. Změny a připomínky zůstávají jen v prohlížeči toho, kdo demo používá.
+Dům, lidé, firmy, ceny i účetní jsou smyšlení. Demo nic neodesílá, nemá server ani přihlášení a AI nevolá, její výstupy jsou připravené předem. Z nahraných souborů si uloží jen název. Hlasy, lhůty a body nabídek se opravdu počítají. Změny a připomínky zůstávají jen v prohlížeči toho, kdo demo používá.
 
 ## Úpravy
 

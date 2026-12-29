@@ -18,6 +18,7 @@ function open(t,body,f,v='',ok='Uložit'){dlg.innerHTML=`<h2 style="margin-top:0
 const fld=(l,n,x='')=>`<label for="d-${n}">${l}<input id="d-${n}" name="${n}" ${x}></label>`;
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Zkopírováno.')}catch{open('Zkopírujte si text',`<textarea id="cp" rows="14" readonly>${esc(t)}</textarea>`,'');$('#cp').select()}}
 const vote2=(o,n)=>o[n]=((o[n]||0)+1)%3;
+const zk=i=>S.zak.find(z=>z.id==i);
 const A={
  close(){dlg.close()},wel(){S.wel=1;render()},
  more(){dlg.innerHTML=`<h2 style="margin-top:0">Více</h2><nav aria-label="Další části">${NAV[S.role].length>1?NAV[S.role].filter(x=>!BOTTOM.includes(x[0])).map(([h,l])=>row(`<b>${l}</b>`,'',b('Otevřít','go',h))).join(''):''}${row('<b>Co vyzkoušet a připomínky</b>','',b('Otevřít','go','pruvodce'))}</nav><label for="role2" style="margin-top:18px">Dívám se jako<select id="role2" data-role="1">${roleOpts()}</select></label><div class="bar">${b('Vrátit demo na začátek','reset')}${b('Zavřít','close')}</div>`;dlg.showModal()},
@@ -29,13 +30,21 @@ const A={
  order(v){const r=S.rev.find(x=>x.id==v),c=S.craft.find(x=>x.id===r.c),t=`Dobrý den,\n\nobjednáváme u vás: ${r.n}, dům Lipová 12, Vzorov. Termín je ${cz(next(r))}${next(r)<TODAY?', tedy už po lhůtě, prosíme o nejbližší možné datum':''}. Napište nám prosím dva možné termíny a cenu.\n\nVýbor SVJ Lipová 12`;
   open(esc(r.n),`<p>${c?`Naposledy ji dělal ${esc(c.n)}, ${esc(c.tel)}.`:'V adresáři na to zatím nikdo není. Text pošlete dvěma až třem firmám.'}</p><div class="doc">${esc(t)}</div><div class="bar">${b('Kopírovat objednávku','copytxt',t,'p')}${b('Zpráva už je hotová','revdone',v)}</div>`,'')},
  copytxt(v){copy(v)},
- revdone(v){const r=S.rev.find(x=>x.id==v);open('Zapsat zprávu: '+esc(r.n),fld('Datum revize','d',`type="date" required value="${TODAY}" max="${TODAY}"`)+fld('Název souboru se zprávou','file',`required value="zprava-${slug(r.n).replace(/\./g,'-')}.pdf"`)+'<label for="d-z">Závada ze zprávy<textarea id="d-z" name="z" rows="2" placeholder="Nechte prázdné, když je vše v pořádku"></textarea></label><p class="s">Z vyplněné závady se rovnou založí úkol.</p>','rev',v,'Uložit zprávu')},
+ revdone(v){const r=S.rev.find(x=>x.id==v);open('Zapsat zprávu: '+esc(r.n),fld('Datum revize','d',`type="date" required value="${TODAY}" max="${TODAY}"`)+fld('Soubor se zprávou','file','type="file" accept=".pdf,.doc,.docx,image/*"')+'<p class="s">V demu soubor neopustí váš prohlížeč, uloží se jen název.</p>'+'<label for="d-z">Závada ze zprávy<textarea id="d-z" name="z" rows="2" placeholder="Nechte prázdné, když je vše v pořádku"></textarea></label><p class="s">Z vyplněné závady se rovnou založí úkol.</p>','rev',v,'Uložit zprávu')},
  report(){const own=S.role==='vlastnik';open('Nahlásit závadu',fld('Co se stalo','t','required')+fld('Kde','kde',`required value="${own?'Byt 14':''}"`)+'<p class="warn">Teče voda nebo je cítit plyn? Volejte hned havarijní službu, číslo je na nástěnce v přízemí.</p>','fault','','Nahlásit')},
  assign(v){const f=S.fault.find(x=>x.id==v);open('Přiřadit: '+esc(f.t),`<label for="d-c">Komu zavolat<select id="d-c" name="c">${S.craft.map(c=>opt(c.id,`${c.obor}: ${c.n}, výjezd ${kc(c.vyj)}`,/dveř/i.test(f.t)?4:/světl/i.test(f.t)?2:1)).join('')}</select></label>`,'assign',v,'Přiřadit')},
  fixed(v){open('Oprava je hotová',fld('Cena včetně DPH','k','type="number" min="0" required')+'<label for="d-h">Spokojenost<select id="d-h" name="h"><option value="5">5, výborné</option><option value="4">4, dobré</option><option value="3">3, ujde to</option><option value="2">2, slabé</option><option value="1">1, už nevolat</option></select></label>','fixed',v)},
  newcraft(){open('Přidat řemeslníka',fld('Obor','obor','required')+fld('Jméno nebo firma','n','required')+fld('Telefon','tel','required')+fld('Cena výjezdu','vyj','type="number" min="0" required value="0"')+'<label for="d-sos" class="ck"><input type="checkbox" id="d-sos" name="sos">Jezdí i na havárie</label>','craft')},
  contract(){open('Smlouva na úklid',`<p>${S.smlouvy[0].x} Dnes platíte ${kc(2800)} měsíčně.</p><label for="d-r">Co s ní<select id="d-r" name="r"><option value="Prodlužuje se o rok.">Prodloužit o rok</option><option value="Vypovězená, konec 31. 1. 2027. Je potřeba najít nový úklid.">Vypovědět</option></select></label>`,'contract','','Zapsat rozhodnutí')},
- newzak(){open('Založit výběrové řízení',fld('Název','n','required placeholder="Například oprava střechy"')+'<label for="d-cil">Co se má udělat<textarea id="d-cil" name="cil" rows="3" required></textarea></label>'+fld('Nejvyšší cena včetně DPH','strop','type="number" min="1" required')+fld('Hotovo nejpozději','termin','required'),'newzak','','Založit')},
+ newzak(v){const f=S.fault.find(x=>x.id==v),src=f?'Závada: '+f.t:'';open('Založit zakázku',fld('Název','n',`required placeholder="Například oprava střechy" value="${esc(f?f.t:'')}"`)+`<label for="d-src">Odkud podnět přišel<select id="d-src" name="src">${(f?[src]:[]).concat('Nápad výboru','Podnět vlastníků','Usnesení shromáždění','Revize').map(x=>opt(x,x,src)).join('')}</select></label><label for="d-cil">Co se má udělat<textarea id="d-cil" name="cil" rows="3" required>${esc(f?f.t+', '+f.kde+'.':'')}</textarea></label>`+fld('Nejvyšší cena včetně DPH','strop','type="number" min="1" required')+fld('Hotovo nejpozději','termin','required placeholder="Například září 2027"')+'<p class="s">Soubory nahrajete hned v dalším kroku.</p>','newzak','','Založit')},
+ zstep(v){S.tab.z1=v;go('zakazka-1')},nodraft(v){S.ai.done['pod'+v]=1;render();toast('Poptávka je připravená ze šablony.')},
+ delfile(v){const[i,k,n]=v.split(':');zk(i).files[k].splice(n,1);render()},delfirm(v){const[i,n]=v.split(':');zk(i).firms.splice(n,1);render()},
+ addfirm(v){open('Přidat firmu',fld('Název firmy','n','required list="dl-f"')+`<datalist id="dl-f">${S.craft.map(c=>`<option value="${esc(c.n)}">${esc(c.obor)}</option>`).join('')}</datalist>`+fld('E-mail','mail','type="email" required')+'<p class="s">Při psaní se nabídnou firmy z adresáře.</p>','addfirm',v,'Přidat')},
+ sendbrief(v){const z=zk(v);if(!z.firms.length)return toast('Nejdřív přidejte aspoň jednu firmu.');if(!(z.dl>TODAY))return toast('Termín pro nabídky musí být v budoucnu.');open('Odeslat poptávku',`<p>Dostanou ji: ${z.firms.map(f=>esc(f.n)).join(', ')}. Každá zvlášť, o ostatních se nedozví.</p><div class="doc">${esc(brief(z))}</div><p class="s">Přílohy: ${z.files.zad.map(esc).join(', ')||'žádné'}. Demo nic doopravdy neodešle.</p>`,'sendbrief',v,'Odeslat '+pl(z.firms.length,'firmě','firmám','firmám'))},
+ replies(v){const z=zk(v);z.sim=1;z.firms.filter(f=>!f.st).forEach((f,i)=>{if(i===0)Object.assign(f,{st:'n',file:'nabidka.pdf',d:TODAY,via:'přišla e-mailem na adresu zakázky'});else if(i<3)f.st=i===1?'?':'q'});render();toast('Jedna nabídka se přiřadila sama. S ostatními pomůžete vy.')},
+ isfirm(v){const[i,n]=v.split(':');Object.assign(zk(i).firms[n],{st:'n',file:'cenova-nabidka-lipova.pdf',d:TODAY,via:'přišla na adresu výboru, zařadila Jana Nováková'});render();toast('Nabídka je u zakázky.')},
+ notfirm(v){const[i,n]=v.split(':');zk(i).firms[n].st='';render();toast('E-mail zůstane ve schránce výboru.')},
+ qfirm(v){open('Odpovědět na dotaz','<p>„Kde můžeme uložit materiál a jak je dům přístupný?“</p><label for="d-a">Odpověď<textarea id="d-a" name="a" rows="3" required>Materiál se dá uložit na dvoře. Klíče předá výbor.</textarea></label><p class="s">Odpověď dostanou všechny oslovené firmy, aby měly stejné informace.</p>','qfirm',v,'Odpovědět všem')},
  delitem(v){S.m.items=S.m.items.filter(i=>i.id!=v);delete S.m.done[v];if(S.m.cur==v)S.m.cur=S.m.items[0]?.id;render();toast('Bod je odebraný.')},
  vm(v){if(v&&!quorum())return toast('Nejdřív je potřeba víc než 50 % hlasů.');S.vm=v?1:0;render()},
  att(v){if(S.m.closed)return toast('Zápis je uzavřený.');vote2(S.m.att,v);if(!quorum())S.vm=0;render()},
@@ -54,7 +63,7 @@ const A={
  answer(){open('Odpověď účetní',`<p>${esc(S.ask.q)}</p><label for="d-a">Odpověď<textarea id="d-a" name="a" rows="3" required>Čištění okapů z října, závada nahlášená z bytu 26.</textarea></label>`,'answer','','Odpovědět')},
  docs(){open('Dokumenty domu','<ul>'+['Stanovy SVJ','Zápis ze shromáždění 2026','Účetní závěrka 2025',...S.rev.filter(r=>r.file).map(r=>r.file)].map(x=>`<li>${esc(x)}</li>`).join('')+'</ul><p class="s">V demu jsou jen názvy, soubory k nim nejsou.</p>','')},
  mine(){const f=flat(14);dlg.innerHTML='<h2 style="margin-top:0">Moje údaje</h2>'+contactForm(f)+'<div class="bar">'+b('Zrušit','close')+'</div>';dlg.showModal()},
- lock(){if(Object.values(S.wgt).reduce((a,b)=>a+b)!==100)return toast('Součet vah musí být 100 %.');S.lock=1;S.tab.zak='nabidky';render(1);toast('Kritéria jsou zamčená, nabídky otevřené.')},
+ lock(){if(Object.values(S.wgt).reduce((a,b)=>a+b)!==100)return toast('Součet vah musí být 100 %.');S.lock=1;S.tab.z1='nabidky';render(1);toast('Kritéria jsou zamčená, nabídky otevřené.')},
  ai(v,el){const[k,c,t]=v.split('|'),e=aiBlock(+c);if(e||S.ai.done[k])return e&&toast(e);el.disabled=true;el.textContent='Pracuje…';setTimeout(()=>{if(S.ai.done[k])return;S.ai.done[k]=1;S.ai.used+=+c;S.ai.today+=+c;S.ai.log.unshift({d:TODAY,t,c:+c});render();toast('Hotovo za '+usd(+c)+'.')},900)},
  aifull(){S.ai.full=S.ai.full?0:1;render()},
  okn(v){S.okn[v]=1;render()},com(v){const[i,x]=v.split(':');S.ed='';if(x)S.com[i]=x;else delete S.com[i];render()}};
@@ -62,17 +71,21 @@ const F={
  note(d){S.notes.push({id:++S.seq,p:NAME(),t:d.t.trim()});toast('Připomínka je uložená.')},
  contact(d,v){const f=flat(+v);Object.assign(f,{o:d.o.trim(),mail:d.mail.trim(),tel:d.tel.trim(),pers:+d.pers});toast('Údaje bytu '+v+' jsou uložené.')},
  item(d){const id=++S.seq;S.m.items.push({id,...d});toast('Bod je v programu.')},
- rev(d,v){if(d.d>TODAY)return toast('Datum revize nemůže být v budoucnu.'),1;const r=S.rev.find(x=>x.id==v);r.last=d.d;r.file=d.file;if(d.z.trim())S.fault.push({id:++S.seq,t:d.z.trim(),kde:'Z revize: '+r.n,d:d.d,st:'nová',c:0});toast('Uloženo. Další termín je '+cz(next(r))+(d.z.trim()?', závada má vlastní úkol.':'.'))},
+ rev(d,v){if(d.d>TODAY)return toast('Datum revize nemůže být v budoucnu.'),1;const r=S.rev.find(x=>x.id==v);r.last=d.d;r.file=d.file.name;if(d.z.trim())S.fault.push({id:++S.seq,t:d.z.trim(),kde:'Z revize: '+r.n,d:d.d,st:'nová',c:0});toast('Uloženo. Další termín je '+cz(next(r))+(d.z.trim()?', závada má vlastní úkol.':'.'))},
  fault(d){S.fault.push({id:++S.seq,t:d.t,kde:d.kde,d:TODAY,st:'nová',c:0,own:S.role==='vlastnik'?1:0});toast('Závada je nahlášená, výbor ji vidí v přehledu.')},
  assign(d,v){Object.assign(S.fault.find(x=>x.id==v),{c:+d.c,st:'přiřazená'});const c=S.craft.find(x=>x.id==d.c);toast('Přiřazeno. Zavolejte: '+c.n+', '+c.tel+'.')},
  fixed(d,v){const f=S.fault.find(x=>x.id==v),c=S.craft.find(x=>x.id===f.c);f.st='hotovo';c.h.push(+d.h);c.last=f.t+', '+kc(+d.k);toast('Hotovo, cena a hodnocení jsou v adresáři.')},
  craft(d){S.craft.push({id:++S.seq,obor:d.obor,n:d.n,tel:d.tel,vyj:+d.vyj,sos:d.sos?1:0,h:[],last:'zatím nic'});toast('Řemeslník je v adresáři.')},
  contract(d){S.smlOk=1;S.smlouvy[0].x=d.r;S.smlouvy[0].do=d.r[0]==='P'?'2028-01-31':'2027-01-31';toast('Rozhodnutí je zapsané.')},
- newzak(d){const id=++S.seq;S.zak.push({id,n:d.n,cil:d.cil,strop:+d.strop,termin:d.termin});setTimeout(()=>go('zakazka-'+id))},
+ addfirm(d,v){zk(v).firms.push({n:d.n.trim(),mail:d.mail.trim(),st:''});toast('Firma je přidaná.')},
+ sendbrief(d,v){zk(v).sent=TODAY;S.tab['z'+v]='nabidky';setTimeout(()=>render(1));toast('V demu označeno jako odeslané. Nikomu nic neodešlo.')},
+ qfirm(d,v){const[i,n]=v.split(':'),z=zk(i);z.ans=d.a.trim();z.firms[n].st='';toast('Odpověď je u všech firem.')},
+ nab(d,v){const z=zk(v),n=d.n.trim(),o={st:'n',file:d.file,d:TODAY,via:'nahrála Jana Nováková'},f=z.firms.find(x=>x.n===n);f?Object.assign(f,o):z.firms.push({n,mail:'',...o});toast('Nabídka je u zakázky.')},
+ newzak(d){const id=++S.seq;S.zak.push({id,n:d.n.trim(),cil:d.cil,strop:+d.strop,termin:d.termin,src:d.src,who:'Jana Nováková',d:TODAY,sent:'',dl:addD(TODAY,39),files:{zad:[],sml:[]},qa:['','',''],firms:[]});setTimeout(()=>go('zakazka-'+id))},
  zak(d,v){Object.assign(S.zak.find(z=>z.id==v),{cil:d.cil,strop:+d.strop,termin:d.termin});toast('Zadání je uložené.')},
  send(){const m=S.msg,f=m.to==='all'?S.flats:[flat(+m.to)],e=f.filter(x=>x.mail).length;S.sent.unshift({d:TODAY,s:m.sub,e,p:f.length-e,k:m.to==='all'?m.tpl:''});if(m.tpl==='pozvanka'&&m.to==='all')S.m.sent=TODAY;toast('V demu označeno jako odeslané. Nikomu nic neodešlo.')},
  answer(d){S.ask.a=d.a;toast('Odpověď je u účetní.')},
- pick(d){const best=score()[0].k;if(d.k!==best&&!d.reason.trim())return toast('Napište důvod, proč nevybíráte firmu s nejvíc body.'),1;if(S.pick!==d.k){S.com={};S.comTxt={}}S.pick=d.k;S.reason=d.reason;S.tab.zak='smlouva';setTimeout(()=>render(1));toast('Rozhodnutí je zapsané. Firma poslala smlouvu.')}};
+ pick(d){const best=score()[0].k;if(d.k!==best&&!d.reason.trim())return toast('Napište důvod, proč nevybíráte firmu s nejvíc body.'),1;if(S.pick!==d.k){S.com={};S.comTxt={}}S.pick=d.k;S.reason=d.reason;S.tab.z1='smlouva';setTimeout(()=>render(1));toast('Rozhodnutí je zapsané. Firma poslala smlouvu.')}};
 // Změna pole přijde mezi stiskem a puštěním tlačítka. Překreslit hned by klepnutí ztratilo.
 let down=0,wait=0;const later=()=>{save();if(down)wait=1;else render()};
 document.addEventListener('pointerdown',()=>down=1,true);
@@ -83,13 +96,14 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='q'){q=t.value;$('#flist').innerHTML=flatList(find())}
  else if(t.id==='sub'||t.id==='body')S.msg[t.id]=t.value;else if(t.id==='note')S.m.note=t.value;
  else if(d.w){S.wgt[d.w]=+t.value;$('#o-'+d.w).textContent=t.value;$('#wsum').innerHTML=wsum(Object.values(S.wgt).reduce((a,b)=>a+b))}
- else if(d.c)S.comTxt[d.c]=t.value;else if(d.fb)S.fb[d.fb]=t.value;else return;save()});
+ else if(d.c)S.comTxt[d.c]=t.value;else if(d.qa){const[i,n]=d.qa.split(':');zk(i).qa[n]=t.value}else if(d.fb)S.fb[d.fb]=t.value;else return;save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.role){S.role=t.value;if(dlg.open)dlg.close();return render(1)}
+ if(d.up){const[i,k]=d.up.split(':'),z=zk(i),N=[...t.files].map(f=>f.name);if(!N.length)return;if(k==='nab')return open('Od koho nabídka je?',`<p>Soubor: <b>${esc(N[0])}</b></p><input type="hidden" name="file" value="${esc(N[0])}">`+fld('Firma','n','required list="dl-n"')+`<datalist id="dl-n">${z.firms.filter(f=>f.st!=='n').map(f=>`<option value="${esc(f.n)}">`).join('')}</datalist>${z.lead?'<p class="s">Nabídka se zapíše do seznamu. V demu se srovnávají jen tři připravené.</p>':''}`,'nab',i,'Přidat nabídku');z.files[k].push(...N);render();return toast(k==='sml'?'Soubor je u zakázky. V demu ho AI nečte.':'Soubor je u zadání.')}
  if(t.id==='tpl'){S.msg.tpl=t.value;loadTpl()}else if(t.id==='to'){S.msg.to=t.value;if(S.msg.tpl==='upominka')loadTpl()}
- else if(t.id==='md'){if(t.value)S.m.date=t.value}else if(t.id==='mt'){if(t.value)S.m.time=t.value}else if(t.id==='mp')S.m.place=t.value;
+ else if(t.id==='md'){if(t.value)S.m.date=t.value}else if(t.id==='mt'){if(t.value)S.m.time=t.value}else if(t.id==='mp')S.m.place=t.value;else if(d.dl){if(t.value)zk(d.dl).dl=t.value}
  else if(t.id==='cur')S.m.cur=+t.value;else if(d.pod)S.pod[d.pod].ok=t.checked?1:0;else if(t.id!=='note'&&!d.c)return;later()});
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('hashchange',()=>document.startViewTransition&&!calm.matches?document.startViewTransition(()=>render(1)):render(1));
-const boot=d=>{try{const s=d?.flats?d:JSON.parse(localStorage.getItem(KEY));if(s?.flats)S={...start(),...s}}catch{}render(1)};
+const boot=d=>{try{const s=d?.flats?d:JSON.parse(localStorage.getItem(KEY));if(s?.flats)S=s.zak[0].firms?{...start(),...s}:{...start(),fb:s.fb||['','','',''],notes:s.notes||[]}}catch{}render(1)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
