@@ -24,7 +24,7 @@ const A={
  note(){open('Připomínka k obrazovce '+NAME(),'<label for="d-t">Co tu chybí, překáží nebo je potřeba jinak?<textarea id="d-t" name="t" rows="4" required></textarea></label><p class="s">Uloží se k ostatním. Všechny najednou je pak pošlete z části Co vyzkoušet.</p>','note')},
  delnote(v){S.notes=S.notes.filter(x=>x.id!=v);render()},copyfb(){copy(fbText())},sharefb(){navigator.share({title:'Připomínky k demu SVJ',text:fbText()}).catch(e=>{if(e.name!=='AbortError')copy(fbText())})},
  edc(v){S.ed=v;render();$('#c-'+v)?.focus()},comall(){comments().forEach(c=>S.com[c.id]??='a');S.ed='';render();toast('Všechny zbývající připomínky půjdou firmě.')},go(v){if(dlg.open)dlg.close();go(v)},reset(){const k={role:S.role,fb:S.fb,notes:S.notes,wel:S.wel};S={...start(),...k};q='';dlg.open&&dlg.close();toast('Demo je zase na začátku.');render(1)},
- tab(v){const[k,t]=v.split(':');S.tab[k]=t;render()},sch(v){S.tab.sch=v;go('schuze')},flat(v){go('byt-'+v)},
+ tab(v){const[k,t]=v.split(':');S.tab[k]=t;render()},domtab(v){S.tab.dum=v;go('dum')},sch(v){S.tab.sch=v;go('schuze')},flat(v){go('byt-'+v)},
  tpl(v){S.msg={tpl:v,to:'all',sub:'',body:''};go('zpravy')},dun(v){S.msg={tpl:'upominka',to:v,sub:'',body:''};go('zpravy')},
  order(v){const r=S.rev.find(x=>x.id==v),c=S.craft.find(x=>x.id===r.c),t=`Dobrý den,\n\nobjednáváme u vás: ${r.n}, dům Lipová 12, Vzorov. Termín je ${cz(next(r))}${next(r)<TODAY?', tedy už po lhůtě, prosíme o nejbližší možné datum':''}. Napište nám prosím dva možné termíny a cenu.\n\nVýbor SVJ Lipová 12`;
   open(esc(r.n),`<p>${c?`Naposledy ji dělal ${esc(c.n)}, ${esc(c.tel)}.`:'V adresáři na to zatím nikdo není. Text pošlete dvěma až třem firmám.'}</p><div class="doc">${esc(t)}</div><div class="bar">${b('Kopírovat objednávku','copytxt',t,'p')}${b('Zpráva už je hotová','revdone',v)}</div>`,'')},
@@ -89,6 +89,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(t.id==='tpl'){S.msg.tpl=t.value;loadTpl()}else if(t.id==='to'){S.msg.to=t.value;if(S.msg.tpl==='upominka')loadTpl()}
  else if(t.id==='md'){if(t.value)S.m.date=t.value}else if(t.id==='mt'){if(t.value)S.m.time=t.value}else if(t.id==='mp')S.m.place=t.value;
  else if(t.id==='cur')S.m.cur=+t.value;else if(d.pod)S.pod[d.pod].ok=t.checked?1:0;else if(t.id!=='note'&&!d.c)return;later()});
-addEventListener('hashchange',()=>render(1));
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+addEventListener('hashchange',()=>document.startViewTransition&&!calm.matches?document.startViewTransition(()=>render(1)):render(1));
 const boot=d=>{try{const s=d?.flats?d:JSON.parse(localStorage.getItem(KEY));if(s?.flats)S={...start(),...s}}catch{}render(1)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);

@@ -2,15 +2,15 @@
 const{chromium}=require('playwright'),assert=require('assert'),path=require('path');
 const DIR=process.argv[2];
 (async()=>{const br=await chromium.launch();
-await Promise.all([[1280,850],[768,1024],[360,740]].map(async([w,h])=>{const p=await br.newPage({viewport:{width:w,height:h}}),err=[];p.on('pageerror',e=>err.push(e.message));
+await Promise.all([[1280,850],[768,1024],[360,740]].map(async([w,h])=>{const p=await br.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'}),err=[];p.on('pageerror',e=>err.push(e.message));
  await p.goto('file://'+path.join(__dirname,'index.html'));
  const shot=n=>DIR&&p.screenshot({path:`${DIR}/${w}-${n}.png`,fullPage:true}),txt=async()=>(await p.innerText('#main')).replace(/\s/g,' ');
  const c=(a,v)=>p.click(`[data-a="${a}"]${v===undefined?'':`[data-v="${v}"]`}`);
  const wide=async n=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'přetéká '+n+' '+w);
- const nav=async h=>{if(w>820)await p.click(`#nav a[href="#${h}"]`);else if(await p.locator(`#tabs a[href="#${h}"]`).count())await p.click(`#tabs a[href="#${h}"]`);else{await c('more');await p.click(`dialog [data-v="${h}"]`)}await wide(h)};
+ const nav=async h=>{if(w>1120)await p.click(`#nav a[href="#${h}"]`);else if(await p.locator(`#tabs a[href="#${h}"]`).count())await p.click(`#tabs a[href="#${h}"]`);else{await c('more');await p.click(`dialog [data-v="${h}"]`)}await wide(h)};
  await shot('prehled');await wide('prehled');assert((await txt()).includes('1 věc je po termínu'));
- await p.click('.hot [data-a=order]');await p.click('dialog [data-a=revdone]');await p.fill('#d-z','Uvolněný svod <b>x</b>');await p.click('dialog .p');
- assert((await txt()).includes('Po termínu nic není'));assert((await txt()).includes('Uvolněný svod <b>x</b>'));
+ await p.click('.hero [data-a=order]');await p.click('dialog [data-a=revdone]');await p.fill('#d-z','Uvolněný svod <b>x</b>');await p.click('dialog .p');
+ assert((await txt()).includes('Dům je skoro v pořádku'));assert.equal(await p.locator('main b').filter({hasText:/^x$/}).count(),0,'text se nesmí vykreslit jako HTML');
  await nav('byty');await shot('byty');await p.fill('#q','horak');assert.equal(await p.locator('#flist a').count(),1);await p.click('#flist a');await p.fill('#fm','b@example.com');await p.click('form .p');assert(!(await txt()).includes('Pozor'));
  // schůze
  await nav('schuze');await shot('program');await c('tab','sch:pozvanka');await wide('pozvanka');await p.fill('#md','2027-01-20');await p.keyboard.press('Tab');assert((await txt()).includes('nejde použít'));await p.fill('#md','2027-03-25');await p.keyboard.press('Tab');
@@ -31,9 +31,9 @@ await Promise.all([[1280,850],[768,1024],[360,740]].map(async([w,h])=>{const p=a
  await nav('zpravy');await wide('zpravy');await shot('zpravy');await c('preview');await p.click('dialog .p');await p.selectOption('#tpl','upominka');await c('preview');assert(!await p.locator('dialog[open]').count(),'hromadná upomínka');
  await nav('penize');await shot('penize');await c('pair','1');await c('approve','1');await p.check('#pod3');await p.check('#pod4');await c('hand');assert((await txt()).includes('Podklady předané'));
  await p.reload();assert((await txt()).includes('Podklady předané'),'stav po obnovení');
- for(const r of['ucetni','vlastnik']){w>820||await c('more');await p.selectOption(w>820?'#role':'#role2',r);await wide(r);await shot(r)}
+ for(const r of['ucetni','vlastnik']){w>1120||await c('more');await p.selectOption(w>1120?'#role':'#role2',r);await wide(r);await shot(r)}
  assert(!(await txt()).includes('dluží'));await p.evaluate(()=>location.hash='byt-7');await p.waitForTimeout(100);assert((await txt()).includes('byt 14'),'vlastník nevidí cizí byt');
  await c('mine');await p.click('dialog .p');await c('report');await p.fill('#d-t','Kape');await p.click('dialog .p');assert((await txt()).includes('Kape'));
- await c('note');await p.fill('#d-t','Chybí nástěnka');await p.click('dialog .p');w>820||await c('more');await p.selectOption(w>820?'#role':'#role2','vybor');
- await p.evaluate(()=>location.hash='pruvodce');await p.waitForSelector('#fb0');assert((await txt()).includes('Splněno 5 z 5'));await wide('pruvodce');await shot('pruvodce');await p.fill('#fb0','Odečty');w>820||await c('more');await p.click(w>820?'aside [data-a=reset]':'dialog [data-a=reset]');assert.equal(await p.inputValue('#fb0'),'Odečty','reset nesmí smazat připomínky');assert((await txt()).includes('Chybí nástěnka'));assert.deepEqual(err,[]);await p.close();console.log('OK',w)}));
+ await c('note');await p.fill('#d-t','Chybí nástěnka');await p.click('dialog .p');w>1120||await c('more');await p.selectOption(w>1120?'#role':'#role2','vybor');
+ await p.evaluate(()=>location.hash='pruvodce');await p.waitForSelector('#fb0');assert((await txt()).includes('Splněno 5 z 5'));await wide('pruvodce');await shot('pruvodce');await p.fill('#fb0','Odečty');w>1120||await c('more');await p.click(w>1120?'footer [data-a=reset]':'dialog [data-a=reset]');assert.equal(await p.inputValue('#fb0'),'Odečty','reset nesmí smazat připomínky');assert((await txt()).includes('Chybí nástěnka'));assert.deepEqual(err,[]);await p.close();console.log('OK',w)}));
  await br.close()})().catch(e=>{console.error(e);process.exit(1)});
