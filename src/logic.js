@@ -5,7 +5,7 @@ const addD=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 const addM=(s,n)=>{const d=D(s),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);d.setUTCDate(Math.min(day,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));return iso(d)};
 const days=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const cz=s=>{const d=D(s);return d.getUTCDate()+'.\u00a0'+(d.getUTCMonth()+1)+'.\u00a0'+d.getUTCFullYear()};
-const kc=n=>Math.round(n).toLocaleString('cs-CZ')+'\u00a0Kč', usd=n=>n.toFixed(2).replace('.',',')+'\u00a0USD', num=(n,p=1)=>n.toFixed(p).replace('.',',');
+const kc=n=>Math.round(n).toLocaleString('cs-CZ')+'\u00a0Kč', num=(n,p=1)=>n.toFixed(p).replace('.',',');
 const pl=(n,a,b,c)=>n+'\u00a0'+(n===1?a:n>1&&n<5?b:c);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TOTAL=AREAS.reduce((a,b)=>a+b)*5;
@@ -22,8 +22,9 @@ function score(offs=OFF,w=S.wgt){
   const pts=Object.fromEntries(Object.keys(w).map(c=>[c,p[c]*w[c]]));return{k,o,pts,sum:Object.values(pts).reduce((x,y)=>x+y)}}).sort((x,y)=>y.sum-x.sum)}
 // O kolik by musela druhá nabídka zlevnit, aby vyhrála (po 10 000 Kč)
 function flip(){const[a,b]=score();for(let c=b.o.cena-1e4;c>0;c-=1e4){const r=score({...OFF,[b.k]:{...b.o,cena:c}});if(r[0].k===b.k)return b.o.cena-c}return 0}
-const LIM=10,DAY=5;
-function aiBlock(c){if(S.ai.full)return'Měsíční limit je vyčerpaný. AI se znovu zapne 1. 2. 2027, zbytek aplikace běží dál.';if(S.ai.used+c>LIM)return'Tato úloha se nevejde do měsíčního limitu.';if(S.ai.today+c>DAY)return'Tato úloha se nevejde do denního limitu 5 USD. Zkuste ji zítra.';return''}
+// Předplatné počítá jen přečtené dokumenty. Cenu volání AI vidí provozovatel, ne výbor.
+const LIM=20, left=()=>S.ai.full?0:LIM-S.ai.used, kon=n=>pl(n,'kontrola','kontroly','kontrol');
+const aiBlock=c=>c>left()?(left()?`Na tuto úlohu je potřeba ${kon(c)}, zbývá ${left()}.`:'Kontroly v předplatném jsou vyčerpané.')+' Další se přičtou 1. 2. 2027, nebo si je výbor může dokoupit. Zbytek aplikace běží dál.':'';
 const next=r=>addM(r.last,r.m);
 const canInvite=()=>days(TODAY,S.m.date)>=30;
 function tasks(){
