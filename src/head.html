@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SVJ Lipová 12, demo</title>
+<meta name="claude:search" content="Klikací demo webové aplikace pro správu bytového domu (SVJ) s 30 byty. Výbor v něm hlídá revize a úkoly, vede kontakty na byty, připraví schůzi a spočítá hlasy, porovná nabídky ve výběrovém řízení, připomínkuje smlouvu, píše e-maily a předává podklady účetní. Má průvodce a sběr připomínek pro testery. Tmavě modré menu, kreslený dům s okny jako byty. Všechna data jsou smyšlená.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231557a8'/%3E%3Ctext x='16' y='23' font-size='19' font-weight='700' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3E12%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1621);--ink:light-dark(#16212e,#e9eff7);--soft:light-dark(#53606f,#a9b6c6);--line:light-dark(#dde2e8,#2c3a4b);--fill:light-dark(#f3f5f7,#182331);--side:#12294a;--side2:#24436f;--link:light-dark(#1557a8,#8dbdff);--btn:light-dark(#1557a8,#2b6cc4);--red:light-dark(#b9221a,#ff8f85);--redbg:light-dark(#fdeeec,#3a1a1a);--amber:light-dark(#8f4d00,#ffbd5c);--ok:light-dark(#1d6b3a,#7fd69c);--lit:#ffd454;--dusk:#1d3f6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:36px}h2{font-size:24px;margin:36px 0 8px}h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}ul{margin:0 0 12px;padding-left:22px}.lead{color:var(--soft);margin:8px 0 0}
+a{color:var(--link)}small,.s{color:var(--soft);font-size:15px}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px;box-shadow:0 0 0 5px #16212e}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg)}
+textarea{line-height:1.5;resize:vertical}label{display:block;font-weight:600;margin:0 0 14px}label>input,label>select,label>textarea{font-weight:400;margin-top:4px}
+label.ck{font-weight:400;display:flex;align-items:center;min-height:44px;margin:0}input[type=checkbox]{flex:none;width:22px;min-height:22px;height:22px;margin:0 10px 0 0;accent-color:var(--btn)}
+input[type=range]{padding:0;border:0;accent-color:var(--btn);background:none}
+.b{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--soft);background:var(--bg);font-weight:600;cursor:pointer}
+.b:hover{border-color:var(--ink);background:var(--fill)}.b.p{background:var(--btn);border-color:var(--btn);color:#fff}.b.p:hover{background:#0e4486}
+.b.q{border-color:transparent;background:none;color:var(--link);padding:8px 10px}.b.q:hover{text-decoration:underline}
+.b:disabled{opacity:.55;cursor:not-allowed}
+/* rám aplikace */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;padding:0 6px 22px}
+.plate{font:700 22px/1 "Barlow Semi Condensed",sans-serif;border:2px solid #fff;border-radius:5px;padding:7px 8px;background:#1557a8;color:#fff}
+#nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;margin-bottom:2px;border-radius:6px;color:#fff;text-decoration:none;font-weight:500}
+#nav a:hover{background:var(--side2)}#nav a[aria-current]{background:#fff;color:#12294a;font-weight:700}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidefoot{margin-top:auto;padding-top:20px}.sidefoot label{font-size:15px;font-weight:500}.sidefoot select{background:var(--side2);border-color:#8fa6c4;color:#fff}
+.sidefoot .b{width:100%;background:none;border-color:transparent;color:#fff;text-align:left;padding:8px 12px;font-weight:500}.sidefoot .b:hover{background:var(--side2)}
+.bar1{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);font-size:15px}.bar1 .t{flex:1;color:var(--soft)}.bar1 .t span{display:block}
+.bar1 .plate,#tabs{display:none}.bar1 .b{font-size:15px}
+main{padding:32px 32px 72px;max-width:1240px;margin:0 auto;outline:0}
+/* rozložení */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}.over{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
+.stick{position:sticky;top:20px}
+.box{background:var(--fill);border-radius:10px;padding:20px;margin-bottom:18px}.box>:last-child{margin-bottom:0}
+.hot{background:var(--redbg);border-radius:10px;padding:16px 20px;margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center}.hot p{margin:0}
+.wel{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--side);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:28px}.wel div{flex:1 1 320px}.wel p{margin:0}.wel .q{color:#fff}
+.tr{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.tr p{margin:0}.tr .ac,.row>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+time.dt{font:700 20px/1.15 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}time.dt small{display:block;font:500 14px/1.3 Barlow,sans-serif;color:inherit}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.row p{margin:0}
+.fr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.fr:hover{background:var(--fill)}.fr>b{font:700 18px/36px "Barlow Semi Condensed",sans-serif;text-align:center;border:1px solid var(--soft);border-radius:4px}.fr span span{display:block;overflow-wrap:anywhere}
+.red{color:var(--red);font-weight:600}.amb{color:var(--amber);font-weight:600}.grn{color:var(--ok);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,max-content);gap:4px;border-bottom:1px solid var(--line);margin:20px 0 26px}.tabs button{min-height:46px;padding:0 18px;border:0;background:none;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:4px solid transparent}.tabs button:hover{color:var(--ink)}.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--btn)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:24px 0 32px;max-width:820px}.steps button{border:0;background:none;padding:0 2px;font-weight:600;cursor:pointer;color:var(--soft);position:relative;min-height:68px}.steps button::before{content:"";position:absolute;top:17px;left:calc(-50% + 18px);width:calc(100% - 36px);height:2px;background:var(--line)}.steps button:first-child::before{display:none}
+.steps i{position:relative;display:block;width:36px;margin:0 auto 6px;font:700 17px/32px "Barlow Semi Condensed",sans-serif;border:2px solid var(--soft);border-radius:50%;background:var(--bg)}.steps .ok i{border-color:var(--ok);color:var(--ok)}.steps [aria-pressed=true]{color:var(--ink)}.steps [aria-pressed=true] i{background:var(--btn);border-color:var(--btn);color:#fff}.steps :disabled{cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--soft);border-radius:6px;overflow:hidden;margin-bottom:18px}.seg button{border:0;min-height:44px;padding:0 18px;background:none;font-weight:600;cursor:pointer}.seg [aria-pressed=true]{background:var(--btn);color:#fff}
+.live{position:sticky;top:0;z-index:3;background:var(--side);color:#fff;border-radius:10px;padding:12px 20px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:2px 28px;align-items:baseline}.live b{font:700 23px/1.2 "Barlow Semi Condensed",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--soft)}
+.doc{white-space:pre-wrap;border:1px solid var(--line);border-radius:6px;padding:22px;max-width:none;overflow-wrap:anywhere;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px;margin:20px 0}.kv b{display:block;font:700 27px/1.15 "Barlow Semi Condensed",sans-serif}
+.v3{grid-template-columns:repeat(3,minmax(0,1fr))}.m{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}.m i{display:block;height:100%;background:var(--btn)}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:18px 0}.off{display:grid;grid-row:span var(--r);grid-template-rows:subgrid;align-content:start;border:1px solid var(--line);border-radius:10px;padding:18px}.off.win{border:2px solid var(--btn)}.off>div{padding:10px 0;border-bottom:1px solid var(--line)}.off>div:last-child{border:0;padding-bottom:0}.off>div b{display:block;font-size:18px}.off .big1{font:700 32px/1.2 "Barlow Semi Condensed",sans-serif}
+.sc{display:grid;grid-template-columns:86px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:15px}.sc span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.warn{border:2px solid var(--red);border-radius:6px;padding:12px 16px;margin:12px 0}
+.quote{margin:0 0 4px;padding:10px 14px;background:var(--fill);border-radius:6px;max-width:none}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:22px 0}.big button{min-height:96px;font-size:20px;text-align:left}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+/* dům */
+.sky{background:var(--dusk);color:#fff;border-radius:10px;padding:16px 20px 0;overflow:hidden;border-bottom:10px solid #5d6b7a}
+.house{max-width:430px;margin:26px auto 0;position:relative}.house::before{content:"";position:absolute;left:19%;top:-20px;width:9%;height:50px;background:#8a3325;border-top:6px solid #f7e6c6}
+.roof{position:relative;height:42px;background:repeating-linear-gradient(0deg,#0000 0 8px,#0002 8px 10px),#b0432c;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);margin:0 -2.5%}
+.fac{position:relative;background:#e5b066;padding:14px 4% 0;border-top:7px solid #f7e6c6}
+.fl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3%;margin-bottom:11px}
+.w{position:relative;aspect-ratio:1/1.05;min-height:44px;border:3px solid #fff;border-radius:2px;background:#16304f;color:#fff;font:700 17px/1 "Barlow Semi Condensed",sans-serif;padding:0;cursor:pointer;box-shadow:0 3px 0 #b98440}
+.w:hover{border-color:#16212e}.w.lit{background:linear-gradient(90deg,#ffe9a6 14%,#0000 14% 86%,#ffe9a6 86%),var(--lit);color:#16212e}.w.mk{background:#fff;color:#a51b13}.w.half{background:linear-gradient(135deg,var(--lit) 50%,#fff 50%);color:#16212e}
+.w i{display:block;font:600 13px/1.1 Barlow,sans-serif;margin-top:2px}
+.door{display:flex;justify-content:center;align-items:end;gap:14px;background:#c98f47;margin:0 -4.4%;padding-top:10px}
+.door span{width:50px;height:52px;background:radial-gradient(circle at 80% 55%,#ffd454 3px,#0000 3.5px),#5b2b1c;border:4px solid #f7e6c6;border-bottom:0}.door b{align-self:center;background:#1557a8;color:#fff;border:2px solid #fff;border-radius:3px;padding:3px 7px;line-height:1.1}
+.leg{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;justify-content:center}
+.leg span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border:2px solid #fff;background:var(--c)}
+dialog{width:min(620px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:12px;padding:24px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0a1626b3}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16212e;color:#fff;border:1px solid #fff;padding:12px 20px;border-radius:6px;max-width:calc(100vw - 32px);width:max-content;z-index:9}#toast:empty{display:none}
+@media(max-width:1080px){.over,.two{grid-template-columns:minmax(0,1fr);gap:24px}.over .stick,.two .stick{position:static}}
+@media(max-width:820px){.app{display:block}aside{display:none}.bar1{padding:8px 16px;flex-wrap:nowrap}.bar1 .plate{display:block}.bar1 .t{line-height:1.25;font-size:14px}.bar1 .t span:last-child{display:none}.bar1 [data-v=pruvodce]{display:none}
+main{padding:22px 16px 110px}h1{font-size:31px}body{font-size:16px}.cmp{grid-template-columns:minmax(0,1fr);gap:16px}.off{display:block}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-top:1px solid var(--soft);padding-bottom:env(safe-area-inset-bottom)}
+#tabs a,#tabs button{display:grid;justify-items:center;align-content:center;gap:1px;height:60px;border:0;border-top:4px solid transparent;background:none;color:var(--soft);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}#tabs [aria-current]{color:var(--link);border-color:var(--btn)}#toast{bottom:76px}
+.tabs{grid-auto-columns:minmax(0,1fr)}.tabs button{padding:0 2px;font-size:15px}.sky{margin:0 -16px;border-radius:0;padding:16px 16px 0}.live{margin:0 -16px 18px;border-radius:0;padding:10px 16px}
+.first{order:-1}}
+@media(max-width:600px){.tr{grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:start}.tr .ac{grid-column:2}.tr .ac .q{padding-left:0}.row{grid-template-columns:minmax(0,1fr)}.hot{grid-template-columns:minmax(0,1fr)}.steps button{font-size:13px}.fr{grid-template-columns:40px minmax(0,1fr)}.fr>:last-child:not(:nth-child(2)){grid-column:2}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 6.2em;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);float:left;width:5.8em;margin-left:-6.2em;color:var(--soft)}.stack td:first-child{padding-left:0}.stack td:first-child::before{display:none}}
+@media(prefers-reduced-motion:no-preference){.w{transition:background .2s}}
+</style></head><body>
+<div class="app"><aside><div class="brand"><span class="plate">12</span>SVJ Lipová</div><nav id="nav" aria-label="Hlavní"></nav><div class="sidefoot"><label for="role">Dívám se jako<select id="role" data-role="1"></select></label><button class="b" data-a="reset">Vrátit demo na začátek</button></div></aside>
+<div><div class="bar1"><span class="plate" aria-hidden="true">12</span><div class="t"><span>Demo, všechna data jsou smyšlená.</span><span>Ukázkový den je pondělí 4. 1. 2027 a nic se doopravdy neodesílá.</span></div><button class="b q" data-a="go" data-v="pruvodce">Co vyzkoušet</button><button class="b" data-a="note">Napsat připomínku</button></div>
+<main id="main" tabindex="-1"></main></div></div><nav id="tabs" aria-label="Spodní"></nav><dialog id="dlg"></dialog><div id="toast" role="status"></div>
