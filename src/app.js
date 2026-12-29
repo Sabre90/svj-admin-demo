@@ -64,7 +64,7 @@ const A={
  docs(){open('Dokumenty domu','<ul>'+['Stanovy SVJ','Zápis ze shromáždění 2026','Účetní závěrka 2025',...S.rev.filter(r=>r.file).map(r=>r.file)].map(x=>`<li>${esc(x)}</li>`).join('')+'</ul><p class="s">V demu jsou jen názvy, soubory k nim nejsou.</p>','')},
  mine(){const f=flat(14);dlg.innerHTML='<h2 style="margin-top:0">Moje údaje</h2>'+contactForm(f)+'<div class="bar">'+b('Zrušit','close')+'</div>';dlg.showModal()},
  lock(){if(Object.values(S.wgt).reduce((a,b)=>a+b)!==100)return toast('Součet vah musí být 100 %.');S.lock=1;S.tab.z1='nabidky';render(1);toast('Kritéria jsou zamčená, nabídky otevřené.')},
- ai(v,el){const[k,c,t]=v.split('|'),e=aiBlock(+c);if(e||S.ai.done[k])return e&&toast(e);el.disabled=true;el.textContent='Pracuje…';setTimeout(()=>{if(S.ai.done[k])return;S.ai.done[k]=1;S.ai.used+=+c;S.ai.log.unshift({d:TODAY,t,c:+c});render();toast(+c?'Hotovo. V předplatném zbývá '+kon(left())+'.':'Hotovo.')},900)},
+ ai(v,el){const[k,c,t]=v.split('|'),e=aiBlock(c),[p,n,z]=c.split(':');if(e||S.ai.done[k])return e&&toast(e);el.disabled=true;el.textContent='Pracuje…';setTimeout(()=>{if(S.ai.done[k])return;S.ai.done[k]=1;S.ai.log.unshift({d:TODAY,t,k:p,n:+n||0,z:+z||0});render();toast(p?`Hotovo. K zakázce zbývá ${kon(p,left(p,z))}.`:'Hotovo.')},900)},
  aifull(){S.ai.full=S.ai.full?0:1;render()},
  okn(v){S.okn[v]=1;render()},com(v){const[i,x]=v.split(':');S.ed='';if(x)S.com[i]=x;else delete S.com[i];render()}};
 const F={
@@ -105,5 +105,5 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(t.id==='cur')S.m.cur=+t.value;else if(d.pod)S.pod[d.pod].ok=t.checked?1:0;else if(t.id!=='note'&&!d.c)return;later()});
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('hashchange',()=>document.startViewTransition&&!calm.matches?document.startViewTransition(()=>render(1)):render(1));
-const boot=d=>{try{const s=d?.flats?d:JSON.parse(localStorage.getItem(KEY));if(s?.flats)S=s.zak[0].firms&&s.ai.today===undefined?{...start(),...s}:{...start(),fb:s.fb||['','','',''],notes:s.notes||[]}}catch{}render(1)};
+const boot=d=>{try{const s=d?.flats?d:JSON.parse(localStorage.getItem(KEY));if(s?.flats)S=s.zak[0].firms&&s.ai.used===undefined?{...start(),...s}:{...start(),fb:s.fb||['','','',''],notes:s.notes||[]}}catch{}render(1)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);

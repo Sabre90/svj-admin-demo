@@ -22,9 +22,11 @@ function score(offs=OFF,w=S.wgt){
   const pts=Object.fromEntries(Object.keys(w).map(c=>[c,p[c]*w[c]]));return{k,o,pts,sum:Object.values(pts).reduce((x,y)=>x+y)}}).sort((x,y)=>y.sum-x.sum)}
 // O kolik by musela druhá nabídka zlevnit, aby vyhrála (po 10 000 Kč)
 function flip(){const[a,b]=score();for(let c=b.o.cena-1e4;c>0;c-=1e4){const r=score({...OFF,[b.k]:{...b.o,cena:c}});if(r[0].k===b.k)return b.o.cena-c}return 0}
-// Předplatné počítá jen přečtené dokumenty. Cenu volání AI vidí provozovatel, ne výbor.
-const LIM=20, left=()=>S.ai.full?0:LIM-S.ai.used, kon=n=>pl(n,'kontrola','kontroly','kontrol');
-const aiBlock=c=>c>left()?(left()?`Na tuto úlohu je potřeba ${kon(c)}, zbývá ${left()}.`:'Kontroly v předplatném jsou vyčerpané.')+' Další se přičtou 1. 2. 2027, nebo si je výbor může dokoupit. Zbytek aplikace běží dál.':'';
+// Dva příděly: m = kontroly v měsíčním předplatném, nab a sml = k jednomu výběrovému řízení. Cenu volání AI vidí provozovatel, ne výbor.
+const LIM={m:5,nab:10,sml:10}, left=(k,z)=>S.ai.full?0:LIM[k]-S.ai.log.reduce((a,l)=>a+(l.k===k&&l.z==z?l.n:0),0);
+const kon=(k,n)=>k==='nab'?pl(n,'nabídka','nabídky','nabídek'):pl(n,'kontrola','kontroly','kontrol');
+const spent='Vyčerpané kontroly může výbor dokoupit, měsíční se obnoví 1. 2. 2027. Zbytek aplikace běží dál.';
+const aiBlock=c=>{const[k,n,z]=c.split(':');return k&&n>left(k,z)?`Na tuto úlohu už příděl nestačí. ${spent}`:''};
 const next=r=>addM(r.last,r.m);
 const canInvite=()=>days(TODAY,S.m.date)>=30;
 function tasks(){
